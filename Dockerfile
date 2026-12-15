@@ -11,7 +11,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1: build the Next.js standalone bundle
 # ---------------------------------------------------------------------------
-FROM node:26-alpine AS build
+FROM node:26-alpine3.24 AS build
 
 WORKDIR /usr/app
 
@@ -52,7 +52,7 @@ RUN npm run build \
 # installs with --ignore-scripts (the repo's postinstall runs migrate deploy),
 # so @prisma/engines never downloads the schema engine there. Install the
 # same prisma version on its own, with scripts (mirrors upstream's Dockerfile).
-FROM node:26-alpine AS prisma-cli
+FROM node:26-alpine3.24 AS prisma-cli
 
 WORKDIR /opt/prisma-cli
 ENV CHECKPOINT_DISABLE=1
@@ -72,7 +72,9 @@ RUN PRISMA_VERSION="$(node -p "require('./_prisma.json').version")" && \
 # ---------------------------------------------------------------------------
 # Stage 3: runtime image
 # ---------------------------------------------------------------------------
-FROM node:26-alpine AS runtime
+FROM node:26-alpine3.24 AS runtime
+# Alpine 3.24, not the floating default: 3.25 dropped postgresql16, and moving the bundled
+# database to a new Postgres major needs a pg_upgrade path for existing installs.
 
 # System deps:
 #   postgresql16 : bundled database (server + client + pg_ctl/pg_isready)
