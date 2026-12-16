@@ -1,12 +1,21 @@
 name: E2E
 
-# Manually only. The app under test is built from this checkout.
+# On every PR and push to main, like ci.yml, and manually. The app under test
+# is our image, built from this checkout (see compose.e2e.yaml).
 on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; every commit on main gets a full run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   e2e:
@@ -35,7 +44,7 @@ jobs:
         run: ./scripts/e2e.sh up
 
       - name: Run Playwright tests
-        run: npx playwright test
+        run: npx playwright test --config playwright.bottle.config.ts
 
       - name: Collect container logs
         if: failure()

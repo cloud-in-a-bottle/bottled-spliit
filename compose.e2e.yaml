@@ -15,10 +15,15 @@ services:
       context: .
     image: spliit-e2e:latest
     ports:
-      # Keep the container port at 3000: next.config.mjs pins
+      # Keep the host port at 3000: next.config.mjs pins
       # experimental.serverActions.allowedOrigins to 'localhost:3000'.
       # E2E_HOST_PORT is only an escape hatch when 3000 is taken on the host.
-      - '${E2E_HOST_PORT:-3000}:3000'
+      #
+      # Cloud in a Bottle: our image serves on 8080 through its auth proxy and
+      # binds Next.js to loopback, so publish the proxy. It runs its own
+      # bundled Postgres, so the `db` service and POSTGRES_* below go unused.
+      # Run the suite with playwright.bottle.config.ts (it acts as the owner).
+      - '${E2E_HOST_PORT:-3000}:8080'
     environment:
       POSTGRES_PRISMA_URL: postgresql://postgres:e2e@db:5432/spliit_e2e
       POSTGRES_URL_NON_POOLING: postgresql://postgres:e2e@db:5432/spliit_e2e
@@ -35,7 +40,7 @@ services:
       test:
         [
           'CMD-SHELL',
-          'wget -q -O /dev/null http://127.0.0.1:3000/api/health/readiness || exit 1',
+          'wget -q -O /dev/null http://127.0.0.1:8080/api/health/readiness || exit 1',
         ]
       interval: 3s
       timeout: 5s
