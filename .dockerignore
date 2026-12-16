@@ -39,4 +39,6 @@ pgdata
 *.env
 !scripts/build.env
 .venv
+# our wrapper of playwright.config.ts (excluded above), for the e2e suite
+playwright.bottle.config.ts
 tests
